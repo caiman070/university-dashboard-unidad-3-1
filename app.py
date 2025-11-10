@@ -10,25 +10,28 @@ df = pd.read_csv("university_student_data.csv")
 st.title("University Student Data Dashboard")
 
 # Sidebar - filtros
-year_list = sorted(df["Year"].unique())
-year = st.sidebar.selectbox("Select Year", year_list)
+st.sidebar.header("Filters")
 
-term_list = sorted(df["Term"].unique())
-term = st.sidebar.selectbox("Select Term", term_list)
+years = sorted(df["Year"].unique())
+selected_years = st.sidebar.multiselect("Select Year(s)", years, default=years)
 
-df_filtered = df[(df["Year"] == year) & (df["Term"] == term)]
+terms = sorted(df["Term"].unique())
+selected_terms = st.sidebar.multiselect("Select Term(s)", terms, default=terms)
+
+# Filtrado dinámico
+df_filtered = df[(df["Year"].isin(selected_years)) & (df["Term"].isin(selected_terms))]
 
 # Retención a lo largo del tiempo
 st.subheader("Retention Rate Over Time")
-fig1 = px.line(df, x="Year", y="Retention Rate (%)", markers=True)
+fig1 = px.line(df_filtered, x="Year", y="Retention Rate (%)", markers=True)
 st.plotly_chart(fig1, use_container_width=True)
 
 # Satisfacción por año
 st.subheader("Student Satisfaction by Year")
-fig2 = px.bar(df, x="Year", y="Student Satisfaction (%)")
+fig2 = px.bar(df_filtered, x="Year", y="Student Satisfaction (%)")
 st.plotly_chart(fig2, use_container_width=True)
 
 # Comparación entre términos
 st.subheader("Enrollment Comparison (Spring vs Fall)")
-fig3 = px.bar(df, x="Term", y="Enrolled")
+fig3 = px.bar(df_filtered, x="Term", y="Enrolled")
 st.plotly_chart(fig3, use_container_width=True)
